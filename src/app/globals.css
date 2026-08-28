@@ -1,26 +1,354 @@
 @import "tailwindcss";
 
+/* =============================================================================
+   FONT — Neue Montreal, self-hosted (WOFF2)
+   ========================================================================== */
+@font-face {
+  font-family: "Neue Montreal";
+  src: url("/fonts/NeueMontreal-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Neue Montreal";
+  src: url("/fonts/NeueMontreal-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Neue Montreal";
+  src: url("/fonts/NeueMontreal-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =============================================================================
+   TOKEN
+   --accent-h / --accent-c disuntikkan dari src/config/client.config.ts
+   lewat inline style di <html>. Nilai di bawah hanya cadangan.
+   ========================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --accent-h: 205;
+  --accent-c: 0.086;
+
+  /* Aksen */
+  --accent-ink: oklch(0.44 var(--accent-c) var(--accent-h));
+  --accent-base: oklch(0.475 var(--accent-c) var(--accent-h));
+  --accent-hover: oklch(0.4 var(--accent-c) var(--accent-h));
+  --accent-soft: oklch(0.965 calc(var(--accent-c) * 0.3) var(--accent-h));
+  --accent-line: oklch(0.86 calc(var(--accent-c) * 0.5) var(--accent-h));
+
+  /* Netral: kertas hangat, tinta dingin */
+  --ground: oklch(0.978 0.004 85);
+  --surface: oklch(0.996 0.002 85);
+  --panel: oklch(0.945 0.005 85);
+  --ink: oklch(0.205 0.014 250);
+  --ink-muted: oklch(0.455 0.012 250);
+  --ink-faint: oklch(0.5 0.01 250);
+  --ink-inverse: oklch(0.975 0.003 85);
+  --rule: oklch(0.885 0.006 85);
+  --rule-strong: oklch(0.795 0.008 85);
+
+  /* Panel gelap (footer, loader) */
+  --dark: oklch(0.195 0.014 250);
+  --dark-rule: oklch(0.31 0.014 250);
+  --dark-muted: oklch(0.735 0.012 250);
+
+  /* Status */
+  --status-full: oklch(0.475 0.14 28);
+  --status-past: oklch(0.5 0.01 250);
+
+  /* Skala z-index. NOL raw z-index di seluruh codebase.
+     Urutan: konten < header < tombol melayang < menu mobile
+             < kalender & modal < cookie banner < tirai transisi < skip link */
+  --z-content: 1;
+  --z-header: 100;
+  --z-fab: 200;
+  --z-mobile-menu: 300;
+  --z-overlay: 400;
+  --z-cookie: 500;
+  --z-curtain: 600;
+  --z-skip: 700;
+
+  /* Ruang aman untuk tombol WhatsApp melayang di layar kecil */
+  --fab-safe-space: 5.5rem;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-dark: var(--dark);
+  --color-dark-rule: var(--dark-rule);
+  --color-dark-muted: var(--dark-muted);
+  --color-accent: var(--accent-base);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-status-full: var(--status-full);
+  --color-status-past: var(--status-past);
+
+  --font-sans: "Neue Montreal", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  --z-index-content: var(--z-content);
+  --z-index-header: var(--z-header);
+  --z-index-fab: var(--z-fab);
+  --z-index-mobile-menu: var(--z-mobile-menu);
+  --z-index-overlay: var(--z-overlay);
+  --z-index-cookie: var(--z-cookie);
+  --z-index-curtain: var(--z-curtain);
+  --z-index-skip: var(--z-skip);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* =============================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  * {
+    border-color: var(--rule);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--accent-line);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    letter-spacing: -0.028em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  input,
+  textarea,
+  button,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* =============================================================================
+   KOMPONEN — semua CSS custom hidup di dalam layer supaya utility Tailwind
+   selalu menang saat dipakai bersamaan.
+   ========================================================================== */
+@layer components {
+  /* --- Tipografi judul, dibatasi per viewport ---------------------------
+     Batas baris diatur lewat ukuran font dan max-width, bukan lewat <br>.
+     Mobile boleh sampai 3 baris, tablet 2 baris, desktop idealnya 1 baris. */
+  .h-display {
+    font-size: clamp(2.1rem, 8.2vw, 2.9rem);
+    line-height: 1.03;
+    max-width: 15ch;
+  }
+  .h-section {
+    font-size: clamp(1.75rem, 6.6vw, 2.35rem);
+    line-height: 1.06;
+    max-width: 17ch;
+  }
+  .h-sub {
+    font-size: clamp(1.25rem, 4.6vw, 1.5rem);
+    line-height: 1.12;
+    max-width: 22ch;
+  }
+
+  @media (min-width: 768px) {
+    .h-display {
+      font-size: clamp(2.9rem, 5.4vw, 4rem);
+      max-width: 21ch;
+    }
+    .h-section {
+      font-size: clamp(2.35rem, 4.4vw, 3rem);
+      max-width: 24ch;
+    }
+    .h-sub {
+      font-size: 1.6rem;
+      max-width: 30ch;
+    }
+  }
+
+  @media (min-width: 1180px) {
+    .h-display {
+      font-size: clamp(3.7rem, 3.9vw, 4.7rem);
+      max-width: 34ch;
+    }
+    .h-section {
+      font-size: clamp(2.9rem, 3.1vw, 3.5rem);
+      max-width: 38ch;
+    }
+    .h-sub {
+      font-size: 1.75rem;
+      max-width: 40ch;
+    }
+  }
+
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .prose-lead {
+    max-width: 62ch;
+    line-height: 1.62;
+    color: var(--ink-muted);
+  }
+
+  /* --- Kerangka teknis: garis rambut pembatas --------------------------- */
+  .rule-top {
+    border-top: 1px solid var(--rule);
+  }
+
+  .tech-frame {
+    position: relative;
+  }
+  @media (min-width: 1180px) {
+    .tech-frame::before,
+    .tech-frame::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--rule);
+      pointer-events: none;
+    }
+    .tech-frame::before {
+      left: 0;
+    }
+    .tech-frame::after {
+      right: 0;
+    }
+  }
+
+  /* --- Honeypot: disembunyikan pakai clip, bukan posisi negatif -------- */
+  .honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* --- Reveal saat masuk viewport -------------------------------------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.72s var(--ease-out-quint),
+      transform 0.72s var(--ease-out-quint);
+    will-change: opacity, transform;
+  }
+  .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* --- Garis diagnostik yang menggambar dirinya sendiri ----------------- */
+  .draw-line {
+    stroke-dasharray: var(--len, 400);
+    stroke-dashoffset: var(--len, 400);
+    animation: draw-in 1.15s var(--ease-out-expo) forwards;
+  }
+
+  @keyframes draw-in {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@layer utilities {
+  .h-svh-screen {
+    height: 100svh;
+  }
+  .min-h-svh-screen {
+    min-height: 100svh;
+  }
+  .pb-fab-safe {
+    padding-bottom: var(--fab-safe-space);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
